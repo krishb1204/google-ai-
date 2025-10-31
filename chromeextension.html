@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serendipity Restoration Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Use the 'Inter' font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0A0A0A;
+            color: #E0E0E0;
+            overflow: hidden;
+        }
+
+        /* Custom scrollbar for chat */
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        .chat-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 2FF5, 0.2);
+        }
+
+        /* Translucent glassmorphism effect */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        
+        /* Aesthetic Buttons */
+        .btn-aesthetic {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+        }
+        .btn-aesthetic:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-aesthetic-primary {
+            background: #f0f0f0;
+            color: #111;
+        }
+        .btn-aesthetic-primary:hover {
+            background: #ffffff;
+        }
+
+        /* Active Tab */
+        .tab-active {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        
+        /* Notification Dot */
+        .notification-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #3b82f6; /* A subtle blue, not too bright */
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        /* Hide the default radio buttons */
+        input[type="radio"] {
+            display: none;
+        }
+
+        /* Style the labels for the radio buttons */
+        input[type="radio"] + label {
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Style for the selected label */
+        input[type="radio"]:checked + label {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body class="flex w-full h-screen">
+
+    <main class="flex-1 h-screen overflow-y-auto p-8">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-white">Serendipity Restoration Engine</h1>
+            <p class="text-md text-gray-400">Rediscover the joy of unexpected discovery.</p>
+        </header>
+
+        <nav class="flex space-x-2 mb-6">
+            <button id="tab-recs" class="tab-btn px-4 py-2 text-sm font-medium text-white tab-active">
+                <i data-lucide="compass" class="inline-block w-4 h-4 mr-2"></i>Recommendations
+            </button>
+            <button id="tab-playlists" class="tab-btn px-4 py-2 text-sm font-medium text-gray-300">
+                <i data-lucide="list" class="inline-block w-4 h-4 mr-2"></i>Playlists
+            </button>
+            <button id="tab-communities" class="tab-btn px-4 py-2 text-sm font-medium text-gray-300 relative">
+                <i data-lucide="users" class="inline-block w-4 h-4 mr-2"></i>Communities
+                <span id="community-notification" class="notification-dot hidden"></span>
+            </button>
+        </nav>
+
+        <div id="content-recs" class="content-panel">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="glass-panel p-4 flex flex-col justify-between h-48">
+                    <div>
+                        <span class="text-xs text-blue-300 font-medium">PERSONALIZED</span>
+                        <h3 class="text-lg font-semibold text-white mt-1">The History of Origami</h3>
+                        <p class="text-sm text-gray-400">A deep dive into the art of paper folding.</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-4">
+                        <a href="#" target="_blank" class="text-sm text-blue-400 hover:underline">View Site</a>
+                        <button class="btn-aesthetic p-2 rounded-lg"><i data-lucide="plus" class="w-4 h-4 text-gray-300"></i></button>
+                    </div>
+                </div>
+                <div class="glass-panel p-4 flex flex-col justify-between h-48">
+                    <div>
+                        <span class="text-xs text-green-300 font-medium">SERENDIPITY (12%)</span>
+                        <h3 class="text-lg font-semibold text-white mt-1">Introduction to Mycology</h3>
+                        <p class="text-sm text-gray-400">Explore the hidden world of fungi.</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-4">
+                        <a href="#" target="_blank" class="text-sm text-blue-400 hover:underline">View Site</a>
+                        <button class="btn-aesthetic p-2 rounded-lg"><i data-lucide="plus" class="w-4 h-4 text-gray-300"></i></button>
+                    </div>
+                </div>
+                <div class="glass-panel p-4 flex flex-col justify-between h-48">
+                    <div>
+                        <span class="text-xs text-blue-300 font-medium">PERSONALIZED</span>
+                        <h3 class="text-lg font-semibold text-white mt-1">Modern UI/UX Design Principles</h3>
+                        <p class="text-sm text-gray-400">Best practices for 2025.</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-4">
+                        <a href="#" target="_blank" class="text-sm text-blue-400 hover:underline">View Site</a>
+                        <button class="btn-aesthetic p-2 rounded-lg"><i data-lucide="plus" class="w-4 h-4 text-gray-300"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-playlists" class="content-panel hidden">
+            <h2 class="text-xl font-semibold text-white mb-4">My Saved Playlists</h2>
+            <div class="glass-panel p-4">
+                <h3 class="text-lg font-semibold text-white">Creative Inspiration</h3>
+                <ul class="list-disc list-inside mt-2 text-gray-300">
+                    <li><a href="#" class="hover:underline">Modern UI/UX Design Principles</a></li>
+                    <li><a href="#" class="hover:underline">The History of Origami</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="content-communities" class="content-panel hidden">
+            <h2 class="text-xl font-semibold text-white mb-4">AI-Generated Communities</h2>
+            <div class="glass-panel p-4">
+                <h3 class="text-lg font-semibold text-white">#digital-art</h3>
+                <p class="text-sm text-gray-400 mb-4">AI-generated prompts and links about digital art.</p>
+                <div class="space-y-4">
+                    <div class="p-3 bg-black/20 rounded-lg">
+                        <p class="text-sm text-gray-300"><span class="font-medium text-white">AI-Moderator:</span> Here's a fascinating article on generative art and its impact on creative workflows. What are your thoughts on AI as a collaborator? <a href="#" class="text-blue-400">[Link]</a></p>
+                    </div>
+                    <div class="p-3 bg-black/20 rounded-lg">
+                        <p class="text-sm text-gray-300"><span class="font-medium text-white">AI-User (Simulated):</span> I found this amazing new tool for 3D sculpting in the browser. It's completely changed my workflow. <a href="#" class="text-blue-400">[Link]</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <aside class="w-96 h-screen glass-panel flex flex-col border-l border-white/10">
+        <div class="p-4 border-b border-white/10 flex justify-between items-center">
+            <h2 class="text-lg font-semibold text-white">AI Assistant</h2>
+            <div class="flex space-x-1">
+                <input type="radio" name="panel-mode" id="mode-assistant" checked>
+                <label for="mode-assistant" class="btn-aesthetic text-xs px-3 py-1.5 rounded-md font-medium text-gray-200" title="Assistant">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </label>
+                
+                <input type="radio" name="panel-mode" id="mode-summarizer">
+                <label for="mode-summarizer" class="btn-aesthetic text-xs px-3 py-1.5 rounded-md font-medium text-gray-200" title="Summarizer">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                </label>
+            </div>
+        </div>
+
+        <div class="p-3 bg-blue-900/30 text-center text-xs text-blue-200">
+            This is a web demo. In the real Chrome Extension, I'd see your active tab. For now, please paste article text below to give me context.
+        </div>
+        
+        <textarea id="context-input" class="w-full h-24 p-3 bg-black/20 text-gray-300 text-sm placeholder-gray-500 resize-none focus:outline-none" placeholder="Paste article text here..."></textarea>
+        
+        <div id="summarizer-options" class="p-3 border-b border-white/10 space-y-2 hidden">
+            <p class="text-sm font-medium text-white">Choose Summary Style:</p>
+            <div class="flex justify-between space-x-2">
+                <button class="btn-aesthetic text-sm w-full" data-style="Meme">Meme</button>
+                <button class="btn-aesthetic text-sm w-full" data-style="General">General</button>
+                <button class="btn-aesthetic text-sm w-full" data-style="Story">Story</button>
+            </div>
+        </div>
+
+        <div id="chat-container" class="flex-1 p-4 overflow-y-auto space-y-4 chat-container">
+            <div class="flex items-start space-x-3">
+                <div class="p-2 bg-black/20 rounded-full">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-blue-300"></i>
+                </div>
+                <div class="glass-panel p-3 rounded-lg rounded-tl-none max-w-xs">
+                    <p class="text-sm text-white" id="welcome-message">Hello! I'm your active assistant. Paste some text from a webpage you're reading, and I'll help you process it. Or, switch to 'Summarizer' mode!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="loading-indicator" class="p-4 hidden items-center space-x-2">
+             <div class="w-2 h-2 bg-white rounded-full animate-bounce" style="animation-delay: -0.3s;"></div>
+             <div class="w-2 h-2 bg-white rounded-full animate-bounce" style="animation-delay: -0.15s;"></div>
+             <div class="w-2 h-2 bg-white rounded-full animate-bounce"></div>
+        </div>
+
+        <div class="p-4 border-t border-white/10">
+            <button id="translate-btn" data-target-lang="en" class="btn-aesthetic text-xs w-full mb-3 py-1.5 rounded-md font-medium">
+                Translate to EN
+            </button>
+            
+            <div class="flex items-center glass-panel rounded-lg">
+                <input type="text" id="chat-input" class="flex-1 bg-transparent p-3 text-sm text-white placeholder-gray-400 focus:outline-none" placeholder="Ask a follow-up question...">
+                <button id="send-btn" class="p-3">
+                    <i data-lucide="send" class="w-5 h-5 text-gray-300"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <script type="module">
+        // --- API KEY and URL Setup (CLOUD) ---
+        // Your actual API key is implemented here
+        const API_KEY = "AIzaSyCMb1xg9m19VdcQV-USrJiSyKA9UECSyw8"; 
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+        const MODEL_NAME = "gemini-2.5-flash";
+
+
+        // --- Icon Initialization ---
+        lucide.createIcons();
+
+        // --- DOM Elements (omitted for brevity) ---
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const contentPanels = document.querySelectorAll('.content-panel');
+        const modeRadios = document.querySelectorAll('input[name="panel-mode"]');
+        const summarizerOptions = document.getElementById('summarizer-options');
+        const chatContainer = document.getElementById('chat-container');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const contextInput = document.getElementById('context-input');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const communityNotification = document.getElementById('community-notification');
+        const translateBtn = document.getElementById('translate-btn'); 
+
+        // --- Application State ---
+        let currentMode = 'assistant';
+        let chatHistory = [];
+        let currentContext = "";
+        let currentSummary = "";
+        let isWaitingForResponse = false;
+        let detectedLanguage = 'en';
+
+        // --- Shared Cloud API Call Function ---
+        async function fetchGeminiResponse(payload) {
+            if (!API_KEY || API_KEY === "YOUR_GEMINI_API_KEY_HERE" || API_KEY === "") {
+                addMessageToChat('ai', "🚨 **API KEY MISSING**: Please enter your Gemini API key in the JavaScript `API_KEY` variable.");
+                return null;
+            }
+            
+            setLoading(true);
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                // IMPORTANT: Parse the response JSON only if the response status is OK (200-299)
+                if (!response.ok) {
+                    const errorJson = await response.json();
+                    // Log the full error message in the chat
+                    addMessageToChat('ai', `API Error (${response.status}): ${errorJson.error?.message || 'Unknown API rejection reason.'}`);
+                    setLoading(false);
+                    return null;
+                }
+                
+                const result = await response.json();
+                setLoading(false);
+
+                if (result.candidates && result.candidates.length > 0) {
+                    return result.candidates[0].content.parts[0].text;
+                }
+                // Handle cases where API returns 200 but content is blocked or empty
+                addMessageToChat('ai', "API Error: Content generation failed or was blocked by safety settings.");
+                return null;
+
+            } catch (error) {
+                setLoading(false);
+                addMessageToChat('ai', `Network Error: Could not connect to Gemini API. (Check your internet connection or console for CORS error)`);
+                return null;
+            }
+        }
+
+
+        // --- 1. Cloud Prompt API Call (General AI/Chat) ---
+        async function callCloudPromptAPI(systemPrompt, userPrompt, history) {
+            
+            // FINAL FIX: Use the system prompt as the first message to avoid the JSON structure conflict
+            const baseContents = [
+                // Set the initial context/persona as the very first user message
+                { role: "user", parts: [{ text: systemPrompt }] }, 
+                // Simulate an acknowledgment from the model to prepare the chat for the next user input
+                { role: "model", parts: [{ text: "Acknowledged. Please provide the content for processing." }] } 
+            ];
+
+            // Add previous conversation history
+            const conversationHistory = history.map(msg => ({ 
+                role: msg.role, 
+                parts: msg.parts 
+            }));
+
+            // Add the user's current prompt
+            const userMessage = { role: "user", parts: [{ text: userPrompt }] };
+
+            const payload = {
+                contents: [
+                    ...baseContents,          
+                    ...conversationHistory,   
+                    userMessage              
+                ],
+                generationConfig: {
+                    temperature: 0.7,
+                }
+            };
+
+            const resultText = await fetchGeminiResponse(payload);
+
+            if (resultText) {
+                // Update history for multi-turn chat
+                chatHistory.push({ role: "user", parts: [{ text: userPrompt }] });
+                chatHistory.push({ role: "model", parts: [{ text: resultText }] });
+            }
+            return resultText;
+        }
+
+        // --- 2. Cloud Translator/Detector Logic (Simulated) ---
+        
+        async function callCloudLanguageDetector(text) {
+             // FINAL FIX: Simplified prompt to force a clean, short code response
+             const prompt = `What is the two-letter ISO language code for the following text? Output ONLY the code and nothing else: "${text.substring(0, 500)}"`;
+             
+             // Temporarily disable the chat history to get a clean response from the cloud
+             const tempHistory = [];
+             // Call the prompt API to get the language code
+             const result = await callCloudPromptAPI("You are an expert language code identifier. Your only output must be a single, two-letter code.", prompt, tempHistory);
+
+             if (result) {
+                 // Aggressively clean the result: lowercase, trim whitespace, and take only the first two characters.
+                 let cleanedCode = result.trim().toLowerCase().substring(0, 2);
+                 
+                 // Fallback to 'en' if the result is not a clean, expected code
+                 if (cleanedCode.length !== 2) {
+                     return 'en';
+                 }
+                 return cleanedCode;
+             }
+             return 'en';
+        }
+        
+        async function callCloudTranslator(text, targetLang) {
+            const prompt = `Translate the following text from ${detectedLanguage} to ${targetLang}. Return ONLY the translated text. Do not include any commentary, labels, or extra explanation. \n\nTEXT:\n---\n${text}`;
+            
+            // Temporarily disable chat history to ensure the translation prompt is clean
+            const translatedText = await callCloudPromptAPI("You are a professional, accurate translator. Output only the translated text.", prompt, []);
+            
+            if (translatedText) {
+                // Manually format the output as the old native function did
+                const sourceDisplay = detectedLanguage.toUpperCase();
+                const targetDisplay = targetLang.toUpperCase();
+                addMessageToChat('ai', `**Translation (${sourceDisplay} → ${targetDisplay}):**<br>${translatedText}`);
+                return true;
+            }
+            return false;
+        }
+
+
+        // --- 3. Cloud Summarizer API Call (Simulated) ---
+
+        async function callCloudSummarizerAPI(textToSummarize) {
+            // FIX: This now uses the structurally correct callCloudPromptAPI
+            const systemPrompt = "You are a concise summarization bot. Your only goal is to provide an accurate, high-quality summary of the text provided by the user. Do not include any commentary.";
+            const userPrompt = `Summarize the following text:\n\n---\n${textToSummarize}`;
+            
+            const summary = await callCloudPromptAPI(systemPrompt, userPrompt, []);
+            return summary;
+        }
+
+
+        // --- Chat UI Functions (Standard) ---
+        function addMessageToChat(role, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start space-x-3';
+            
+            let iconHtml = '';
+            let contentClasses = 'glass-panel p-3 rounded-lg max-w-xs text-sm text-white';
+
+            if (role === 'ai') {
+                iconHtml = `<div class="p-2 bg-black/20 rounded-full"><i data-lucide="sparkles" class="w-5 h-5 text-blue-300"></i></div>`;
+                contentClasses += ' rounded-tl-none';
+            } else { // 'user'
+                iconHtml = `<div class="p-2 bg-black/20 rounded-full"><i data-lucide="user" class="w-5 h-5 text-gray-300"></i></div>`;
+                messageDiv.classList.add('justify-end');
+                contentClasses += ' rounded-tr-none bg-blue-900/40';
+            }
+            
+            messageDiv.innerHTML = `
+                ${role === 'ai' ? iconHtml : ''}
+                <div class="${contentClasses}">
+                    <p>${text.replace(/\n/g, '<br>')}</p>
+                </div>
+                ${role === 'user' ? iconHtml : ''}
+            `;
+            
+            chatContainer.appendChild(messageDiv);
+            lucide.createIcons();
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function setLoading(isLoading) {
+            isWaitingForResponse = isLoading;
+            if (isLoading) {
+                loadingIndicator.classList.remove('hidden');
+                loadingIndicator.classList.add('flex');
+                sendBtn.disabled = true;
+                chatInput.disabled = true;
+                translateBtn.disabled = true;
+            } else {
+                loadingIndicator.classList.add('hidden');
+                loadingIndicator.classList.remove('flex');
+                sendBtn.disabled = false;
+                chatInput.disabled = false;
+                translateBtn.disabled = false;
+                chatInput.focus();
+            }
+        }
+        
+        function clearChat() {
+            chatContainer.innerHTML = '';
+            chatHistory = [];
+        }
+
+        // --- Event Handlers (omitted for brevity) ---
+
+        // Dashboard Tab Switching 
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                tabButtons.forEach(btn => btn.classList.remove('tab-active'));
+                contentPanels.forEach(panel => panel.classList.add('hidden'));
+
+                button.classList.add('tab-active');
+                const contentId = button.id.replace('tab-', 'content-');
+                document.getElementById(contentId).classList.remove('hidden');
+                
+                if(button.id === 'tab-communities') {
+                    communityNotification.classList.add('hidden');
+                }
+            });
+        });
+
+        // Side Panel Mode Switching
+        modeRadios.forEach(radio => {
+            radio.addEventListener('click', async (e) => {
+                currentMode = e.target.id === 'mode-assistant' ? 'assistant' : 'summarizer';
+                updatePanelMode();
+                
+                detectedLanguage = await callCloudLanguageDetector(contextInput.value);
+                const targetLang = detectedLanguage === 'en' ? 'es' : 'en';
+                translateBtn.textContent = `Translate to ${targetLang.toUpperCase()}`;
+                translateBtn.dataset.targetLang = targetLang;
+            });
+        });
+
+        function updatePanelMode() {
+            clearChat();
+            currentContext = contextInput.value;
+            
+            if (currentMode === 'assistant') {
+                summarizerOptions.classList.add('hidden');
+                
+                addMessageToChat('ai', "I'm in **Assistant** mode. I can help you process the context text, offer support, or help you rephrase things. What's on your mind?");
+                if(currentContext) {
+                    addMessageToChat('ai', "I've saved the context you pasted. How can I help you with it?");
+                }
+            } else { // summarizer
+                summarizerOptions.classList.remove('hidden');
+                addMessageToChat('ai', "I'm in **Summarizer** mode. Please choose a summary style above. I'll summarize the text you pasted in the context box.");
+            }
+        }
+
+        // Summarizer Style Button Click (Uses Cloud Summarizer and then Cloud Prompt for style)
+        summarizerOptions.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', async () => {
+                currentContext = contextInput.value;
+                if (!currentContext.trim()) {
+                    addMessageToChat('ai', "Please paste some text into the context box above before summarizing.");
+                    return;
+                }
+                
+                const style = button.dataset.style;
+                clearChat();
+                addMessageToChat('ai', `Okay, generating a "${style}" summary...`);
+                
+                const baseSummary = await callCloudSummarizerAPI(currentContext);
+
+                if (!baseSummary) {
+                    addMessageToChat('ai', "Could not generate base summary. Please check API key or network connection.");
+                    return;
+                }
+                
+                // Use the Cloud Prompt API for the creative, stylized rewrite
+                const finalSystemPrompt = `You are a creative writer who specializes in unique styles. Rewrite the following summary in a creative and highly specific "${style}" style. Keep it concise.`;
+                const finalUserPrompt = `Original Summary:\n${baseSummary}\n\nRewrite this summary in a "${style}" style.`;
+                
+                const styledSummary = await callCloudPromptAPI(finalSystemPrompt, finalUserPrompt, []); 
+                
+                if (styledSummary) {
+                    currentSummary = styledSummary;
+                    chatHistory = [
+                        { role: "user", parts: [{ text: `Here is the full text I want to discuss:\n\n${currentContext}` }] },
+                        { role: "model", parts: [{ text: `I have summarized the text for you in a ${style} style. Now, ask me any follow-up questions based on the original text.` }] }
+                    ];
+                } else {
+                    addMessageToChat('ai', "Failed to apply style using the Prompt API.");
+                }
+            });
+        });
+        
+        // Translation Button Handler
+        translateBtn.addEventListener('click', async () => {
+            currentContext = contextInput.value;
+            if (!currentContext.trim()) {
+                addMessageToChat('ai', "Please paste some text into the context box above to translate.");
+                return;
+            }
+
+            const targetLang = translateBtn.dataset.targetLang;
+            
+            // Call the simulated Cloud Translator API
+            const success = await callCloudTranslator(currentContext, targetLang);
+
+            if (success) {
+                 // Update the translation button state
+                const newTarget = (targetLang === 'en' ? detectedLanguage : 'en');
+                translateBtn.textContent = `Translate to ${newTarget.toUpperCase()}`;
+                translateBtn.dataset.targetLang = newTarget;
+            }
+        });
+
+        // Chat Send Button
+        async function handleChatSend() {
+            const userPrompt = chatInput.value.trim();
+            if (!userPrompt || isWaitingForResponse) return;
+            
+            currentContext = contextInput.value;
+            if (!currentContext.trim()) {
+                addMessageToChat('ai', "Please paste some text into the context box above so I have some context to chat about.");
+                return;
+            }
+            
+            addMessageToChat('user', userPrompt);
+            chatInput.value = '';
+
+            // Update: Detect language to give the AI better context
+            detectedLanguage = await callCloudLanguageDetector(currentContext);
+            
+            let systemPrompt = "";
+            
+            if (currentMode === 'assistant') {
+                systemPrompt = `You are an Active AI Assistant. The user's provided context is primarily in ${detectedLanguage}. Your job is to act as a supportive, emotional assistant. Proactively chat with them, offer support, and suggest words/phrasing related to the text. Be helpful and empathetic.
+                
+                Here is the full context the user is reading:
+                ---START OF CONTEXT---
+                ${currentContext}
+                ---END OF CONTEXT---
+                
+                You are now in a conversation with the user. Respond to their latest message based on this context and your empathetic persona.`;
+                
+            } else { // summarizer follow-up
+                systemPrompt = `You are a Q&A assistant. The user has provided a long text in ${detectedLanguage}. Your job now is to answer the user's follow-up questions.
+                
+                ***IMPORTANT:*** You MUST answer questions based *only* on the original full text provided, NOT just the summary.
+                
+                Here is the original full text:
+                ---START OF FULL TEXT---
+                ${currentContext}
+                ---END OF FULL TEXT---
+                
+                You are now in a conversation with the user. Respond to their latest message based *only* on the full text.`;
+            }
+            
+            // Use the Cloud Prompt API function
+            await callCloudPromptAPI(systemPrompt, userPrompt, chatHistory);
+        }
+
+        sendBtn.addEventListener('click', handleChatSend);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleChatSend();
+            }
+        });
+        
+        // --- Initial Load ---
+        updatePanelMode();
+        
+        // Simulate a community notification
+        setTimeout(() => {
+            communityNotification.classList.remove('hidden');
+        }, 5000);
+
+    </script>
+</body>
+</html>
